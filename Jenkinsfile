@@ -16,7 +16,7 @@ pipeline {
                 scannerHome = tool 'kd-sonar-scanner'
             }
             steps {
-                withSonarQubeEnv('saidemy-sonarqube-server') {
+                withSonarQubeEnv('kd-sonarqube-server') {
                     sh """
                         ${scannerHome}/bin/sonar-scanner \
                           -Dsonar.organization=kd01 \
