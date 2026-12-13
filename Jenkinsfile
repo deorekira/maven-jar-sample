@@ -1,32 +1,32 @@
-pipeline {                                       // 1 // Defines the start of the Jenkins pipeline block
-    agent any                                    // Specifies the pipeline can run on any available agent
-    environment {                                // 2 // Defines environment variables for the pipeline
-        PATH = "/opt/maven/bin:$PATH"            // Adds Maven's path to the system's PATH variable
-    }                                            // 2 // Ends the environment block
+pipeline {
+    agent any
+    environment {
+        PATH = "/opt/maven/bin:$PATH"
+    }
 
-    stages {                                     // 3 // Defines the stages block where multiple stages are declared
+    stages {
+        stage("build") {
+            steps {
+                sh 'mvn clean package -Dmaven.compiler.source=1.8 -Dmaven.compiler.target=1.8'
+            }
+        }
 
-        stage("build") {                         // 4 // Creates a stage named 'build'
-            steps {                              // 5 // Defines the steps that will be executed in this stage
-                sh 'mvn clean package -Dmaven.compiler.source=1.8 -Dmaven.compiler.target=1.8'            // Runs the Maven clean and deploy command to build the project
-            }                                    // 5 // Ends the steps block for 'build' stage
-        }                                        // 4 // Ends the 'build' stage
-
-        stage('SonarQube analysis') {            // 6 // Creates a stage named 'SonarQube analysis'
-            environment {                        // 7 // Defines environment variables specific to this stage
+        stage('SonarQube analysis') {
+            environment {
                 scannerHome = tool 'kd-sonar-scanner'
-                                                 // Sets the SonarQube scanner tool
-            }                                    // 7 // Ends the environment block for this stage
-
-            steps {                              // 8 // Defines the steps that will be executed in this stage
-                withSonarQubeEnv('kd-sonarqube-server') {
-                                                 // Executes the SonarQube analysis within the SonarQube environment
-                    sh "${scannerHome}/bin/sonar-scanner"
-                                                 // Runs the SonarQube scanner tool
-                }                                // Ends the withSonarQubeEnv block
-            }                                    // 8 // Ends the steps block for 'SonarQube analysis' stage
-        }                                        // 6 // Ends the 'SonarQube analysis' stage
-
-    }                                            // 3 // Ends the stages block
-}                                                // 1 // Ends the pipeline block
-
+            }
+            steps {
+                withSonarQubeEnv('saidemy-sonarqube-server') {
+                    sh """
+                        ${scannerHome}/bin/sonar-scanner \
+                          -Dsonar.organization=kd01 \
+                          -Dsonar.projectKey=kd01_maven-jar-sample \
+                          -Dsonar.sources=src/main/java \
+                          -Dsonar.java.binaries=target/classes
+                    """
+                }
+            }
+        }
+    }
+}
+i
