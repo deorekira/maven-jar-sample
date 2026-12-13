@@ -8,18 +8,18 @@ pipeline {                                       // 1 // Defines the start of th
 
         stage("build") {                         // 4 // Creates a stage named 'build'
             steps {                              // 5 // Defines the steps that will be executed in this stage
-                sh 'mvn clean deploy'            // Runs the Maven clean and deploy command to build the project
+                sh 'mvn clean package -Dmaven.compiler.source=1.8 -Dmaven.compiler.target=1.8'            // Runs the Maven clean and deploy command to build the project
             }                                    // 5 // Ends the steps block for 'build' stage
         }                                        // 4 // Ends the 'build' stage
 
         stage('SonarQube analysis') {            // 6 // Creates a stage named 'SonarQube analysis'
             environment {                        // 7 // Defines environment variables specific to this stage
-                scannerHome = tool 'saidemy-sonar-scanner'
+                scannerHome = tool 'kd-sonar-scanner'
                                                  // Sets the SonarQube scanner tool
             }                                    // 7 // Ends the environment block for this stage
 
             steps {                              // 8 // Defines the steps that will be executed in this stage
-                withSonarQubeEnv('saidemy-sonarqube-server') {
+                withSonarQubeEnv('kd-sonarqube-server') {
                                                  // Executes the SonarQube analysis within the SonarQube environment
                     sh "${scannerHome}/bin/sonar-scanner"
                                                  // Runs the SonarQube scanner tool
